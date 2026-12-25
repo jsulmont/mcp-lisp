@@ -381,6 +381,23 @@
       (setf (symbol-function 'woo:run) original-fn)
       (handler-case (mcp-lisp/src/transport/mcp-woo:stop-sse-server) (error () nil)))))
 
+(test stop-sse-server-stops-woo-workers
+  "stop-sse-server waits for the Woo worker event loops to exit"
+  (labels ((worker-threads ()
+             (remove-if-not (lambda (th)
+                              (equal (sb-thread:thread-name th) "woo-worker"))
+                            (sb-thread:list-all-threads))))
+    (mcp-lisp/src/transport/mcp-woo:start-sse-server
+     (make-hash-table :test #'equal)
+     :port 19877 :event-loops 2)
+    (unwind-protect
+         (progn
+           (is (plusp (length (worker-threads))))
+           (mcp-lisp/src/transport/mcp-woo:stop-sse-server)
+           (is (null (worker-threads)))
+           (is (null mcp-lisp/src/transport/mcp-woo::*server-thread*)))
+      (mcp-lisp/src/transport/mcp-woo:stop-sse-server))))
+
 (test multi-session-subscription-isolation
   "Resource subscriptions are per-session, not global"
   (let ((server (mcp-lisp/src/server/server:make-server :name "test" :version "1.0"))

@@ -912,6 +912,19 @@ Returns a delayed response (lambda (responder) ...) for all routes."
         (simple-error () nil))
       4))
 
+(defun stop-woo-thread ()
+  "Destroy the Woo server thread and wait for its cleanup to stop the workers.
+WOO:RUN's unwind-protect closes the listener and stops the worker event loops;
+waiting here keeps them from polling bridge watchers after those are freed."
+  (let ((thread *server-thread*))
+    (when thread
+      (setf *server-thread* nil)
+      (when (bt:thread-alive-p thread)
+        (handler-case (bt:destroy-thread thread)
+          (sb-thread:thread-error () nil)))
+      (handler-case (bt:join-thread thread)
+        (sb-thread:thread-error () nil)))))
+
 (defun start-sse-server (handlers &key (port 8080) (path "/mcp")
                                        (session-factory #'mcp-lisp/src/server/state:make-session)
                                        (event-loops nil)
@@ -970,8 +983,7 @@ Blocks until the server is listening or signals an error on failure."
                  (t (sleep 0.1)))
             finally (progn
                       (stop-keepalive)
-                      (bt:destroy-thread *server-thread*)
-                      (setf *server-thread* nil)
+                      (stop-woo-thread)
                       (error "Woo not accepting connections after 5s on port ~a" port))))
     (setf *sse-server* t)
     (log:info "MCP Streamable HTTP server started on port ~a (~a event loop~:p)"
@@ -1006,19 +1018,25 @@ Blocks until the server is listening or signals an error on failure."
                *sse-clients*)))
   ;; Brief moment for the close frames to flush on the event loops.
   (sleep 0.05)
-  ;; Destroy any stragglers that did not drain in time.
-  (bt:with-lock-held (*tool-threads-lock*)
-    (maphash (lambda (th v)
-               (declare (ignore v))
-               (when (bt:thread-alive-p th)
-                 (handler-case (bt:destroy-thread th) (sb-thread:thread-error () nil))))
-             *tool-threads*)
-    (clrhash *tool-threads*)
-    (setf *tool-thread-count* 0))
-  ;; Stop Woo
-  (when (and *server-thread* (bt:thread-alive-p *server-thread*))
-    (bt:destroy-thread *server-thread*)
-    (setf *server-thread* nil))
+  ;; Destroy any stragglers that did not drain in time, then wait for them to
+  ;; finish unwinding before the bridges they use are freed.
+  (let ((threads nil))
+    (bt:with-lock-held (*tool-threads-lock*)
+      (maphash (lambda (th v)
+                 (declare (ignore v))
+                 (unless (eq th (bt:current-thread))
+                   (push th threads)))
+               *tool-threads*))
+    (dolist (th threads)
+      (when (bt:thread-alive-p th)
+        (handler-case (bt:destroy-thread th) (sb-thread:thread-error () nil)))
+      (handler-case (bt:join-thread th) (sb-thread:thread-error () nil)))
+    (bt:with-lock-held (*tool-threads-lock*)
+      (clrhash *tool-threads*)
+      (setf *tool-thread-count* 0)))
+  ;; Stop Woo and wait for its cleanup to stop the worker event loops before
+  ;; freeing the bridge watchers they poll.
+  (stop-woo-thread)
   ;; Cleanup bridges
   (maphash (lambda (key bridge)
              (declare (ignore key))
