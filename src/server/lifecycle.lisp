@@ -5,7 +5,6 @@
 (defpackage #:mcp-lisp/src/server/lifecycle
   (:use #:cl)
   (:import-from #:mcp-lisp/src/core
-                #:+protocol-version+
                 #:+supported-protocol-versions+)
   (:import-from #:mcp-lisp/src/json
                 #:make-ht)

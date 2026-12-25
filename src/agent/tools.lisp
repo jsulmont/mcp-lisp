@@ -4,7 +4,6 @@
 
 (defpackage #:mcp-lisp/src/agent/tools
   (:use #:cl)
-  (:import-from #:bordeaux-threads)
   (:import-from #:mcp-lisp/src/primitives/tools/define-tool
                 #:define-tool
                 #:session)
@@ -12,7 +11,6 @@
                 #:read-key-file)
   (:import-from #:mcp-lisp/src/transport/mcp-woo
                 #:*session-cleanup-hook*)
-  (:import-from #:dexador)
   (:export #:reset-sandbox
            #:cleanup-session-sandbox
            #:*search-api-key*))
@@ -99,6 +97,7 @@ in nested eval scenarios."
 
 ;;; eval_lisp - Evaluate Lisp forms with warning/error capture
 
+#+mallet (declaim (mallet:suppress-next :no-eval))
 (define-tool eval-lisp ((code string "The Lisp code to evaluate" :required t)
                         (file-path string "Write full result to this file instead of returning inline" :default nil))
   "Evaluate Lisp code in the sandbox. Supports multiple forms - each form is
@@ -325,7 +324,7 @@ system commands, git, etc."
            (len-a (length lines-a))
            (len-b (length lines-b)))
       ;; Simple LCS-based unified diff
-      (let* ((dp (make-array (list (1+ len-a) (1+ len-b)) :initial-element 0)))
+      (let ((dp (make-array (list (1+ len-a) (1+ len-b)) :initial-element 0)))
         ;; Build LCS table
         (loop for i from 1 to len-a
               do (loop for j from 1 to len-b
@@ -365,11 +364,12 @@ system commands, git, etc."
 (defun find-executable (&rest names)
   "Return the first executable found in PATH, or NIL."
   (loop for name in names
-        for path = (ignore-errors
-                     (string-trim '(#\Newline #\Space #\Return)
-                                  (uiop:run-program (list "which" name)
-                                                    :output :string
-                                                    :ignore-error-status t)))
+        for path = (handler-case
+                       (string-trim '(#\Newline #\Space #\Return)
+                                    (uiop:run-program (list "which" name)
+                                                      :output :string
+                                                      :ignore-error-status t))
+                     (error () nil))
         when (and path (plusp (length path)))
           return (values path name)))
 

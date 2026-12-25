@@ -5,29 +5,20 @@
 (defpackage #:mcp-lisp/src/spec/pbt
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/registry
-                #:*entities*
-                #:*rules*
-                #:*invariants*
-                #:*variants*
                 #:*config*
                 #:*current-config*
-                #:*scenarios*
-                #:*scenario-generators*
-                #:*scenario-negative-generators*
-                #:*compiled-fn-cache*)
+                #:*scenario-negative-generators*)
   (:import-from #:mcp-lisp/src/spec/introspection
                 #:describe-entity
                 #:list-entities
                 #:describe-invariant
-                #:list-invariants
                 #:describe-variant
                 #:entity-variants
                 #:list-variants
                 #:describe-scenario
                 #:list-scenarios
                 #:entity-fields
-                #:entity-relations
-                #:config)
+                #:entity-relations)
   (:import-from #:mcp-lisp/src/spec/helpers
                 #:all-pairs-check
                 #:consecutive-pairs-check
@@ -74,9 +65,7 @@
                 #:current-config
                 #:ensure-entity-accessors
                 #:ensure-variant-accessors
-                #:ensure-config-accessor
-                #:*generation-depth*
-                #:*max-generation-depth*)
+                #:ensure-config-accessor)
   (:import-from #:mcp-lisp/src/spec/rules
                 #:apply-rule
                 #:applicable-rules
@@ -188,7 +177,7 @@ All fields are independently random — used for negative testing."
           (all-bounded t))
       (when fields
         (dolist (field fields)
-          (let* ((ftype (second field))
+          (let ((ftype (second field))
                  (kwargs (cddr field)))
             (unless (or (getf kwargs :required) (getf kwargs :min)
                         (getf kwargs :max) (member-type-p ftype))
@@ -324,7 +313,7 @@ Invariants that never reject unconstrained data are flagged as suspicious."
                           (getf instance (first pair)))))
                 (dolist (entry relevant)
                   (destructuring-bind (inv-name inv) entry
-                    (let* ((on-sym (getf inv :on))
+                    (let ((on-sym (getf inv :on))
                            (check-form (getf inv :check))
                            (stats (gethash inv-name inv-stats)))
                       (incf (getf stats :tested))
@@ -538,7 +527,7 @@ preserve the failure. Returns the shrunk scenario instance."
           (when (and (listp val) (> (length val) 1)
                      (not (keywordp (car val))))
             (dotimes (i (length val))
-              (let* ((without (append (subseq val 0 i) (subseq val (1+ i))))
+              (let ((without (append (subseq val 0 i) (subseq val (1+ i))))
                      (trial (copy-list current)))
                 (setf (getf trial binding) without)
                 (let* ((sr (check-scenario-invariants scenario-name trial))

@@ -5,8 +5,7 @@
 (defpackage #:mcp-lisp/src/a2a/messages
   (:use #:cl)
   (:import-from #:mcp-lisp/src/json
-                #:make-ht
-                #:encode-json)
+                #:make-ht)
   (:export #:make-message
            #:make-text-part
            #:make-file-part

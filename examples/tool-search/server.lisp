@@ -27,7 +27,9 @@
     (require :asdf)
     (let* ((examples-dir (make-pathname :directory (pathname-directory this-file)))
            (project-dir (truename (merge-pathnames "../../" examples-dir))))
-      (eval `(pushnew ,project-dir ,(find-symbol "*CENTRAL-REGISTRY*" "ASDF") :test #'equal))
+      (let ((registry (find-symbol "*CENTRAL-REGISTRY*" "ASDF")))
+        (setf (symbol-value registry)
+              (adjoin project-dir (symbol-value registry) :test #'equal)))
       ;; Muffle the library's compile-time warnings/notes (log4cl redefs, the
       ;; woo +SF-MNOWAIT+ CFFI note on macOS, define-tool unused-args). Real
       ;; errors still throw.

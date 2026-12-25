@@ -28,7 +28,6 @@
                 #:*stream-call-fn*)
   (:import-from #:mcp-lisp/src/primitives/tools/registry
                 #:get-tool
-                #:get-tool-handler
                 #:get-all-tool-descriptors
                 #:tool-entry-output-schema)
   (:import-from #:mcp-lisp/src/primitives/prompts/registry

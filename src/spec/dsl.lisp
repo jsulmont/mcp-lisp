@@ -200,7 +200,7 @@ Returns (values fields relations derived constraints)."
   "Runtime entity registration with mixin merging, compound expansion, and M:N join generation."
   (multiple-value-bind (merged-fields merged-relations merged-derived merged-constraints)
       (merge-mixin-fields supers raw-fields relations derived constraints)
-    (let* ((expanded-fields (expand-compound-fields merged-fields))
+    (let ((expanded-fields (expand-compound-fields merged-fields))
            (key (string-downcase (string name))))
       (setf (gethash key *entities*)
             (list :name name

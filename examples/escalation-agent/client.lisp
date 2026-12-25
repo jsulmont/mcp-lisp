@@ -27,7 +27,9 @@
   (require :asdf)
   (let* ((here (make-pathname :directory (pathname-directory this-file)))
          (project-dir (truename (merge-pathnames "../../" here))))
-    (eval `(pushnew ,project-dir ,(find-symbol "*CENTRAL-REGISTRY*" "ASDF") :test #'equal))
+    (let ((registry (find-symbol "*CENTRAL-REGISTRY*" "ASDF")))
+      (setf (symbol-value registry)
+            (adjoin project-dir (symbol-value registry) :test #'equal)))
     ;; Muffle the library's compile-time warnings/notes. Real errors still throw.
     (handler-bind ((warning #'muffle-warning)
                    #+sbcl (sb-ext:compiler-note #'muffle-warning))

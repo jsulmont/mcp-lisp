@@ -148,7 +148,7 @@ I.e. (- now event-time) < retention-duration."
 (defun distribute-values (n total &key (min 0))
   "Generate N non-negative numbers that sum to at most TOTAL, each >= MIN.
 Useful in scenario generators: distribute child demands within parent capacity."
-  (let* ((remaining (- total (* n min)))
+  (let ((remaining (- total (* n min)))
          (result nil))
     (when (< remaining 0) (setf remaining 0))
     (dotimes (i n)

@@ -529,7 +529,7 @@
 (definvariant eviction-qos-ordering
   :on eviction-ordering
   :check (if (node-memory-pressure n)
-             (let* ((sorted (sort (copy-list pods)
+             (let ((sorted (sort (copy-list pods)
                                   (lambda (a b)
                                     (let ((qa (position (pod-qos-class a) '(:best-effort :burstable :guaranteed)))
                                           (qb (position (pod-qos-class b) '(:best-effort :burstable :guaranteed))))

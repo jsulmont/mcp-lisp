@@ -197,7 +197,7 @@
 
 (test issue-5-eval-lisp-last-form
   "eval_lisp returns the last form's result, not the first"
-  (let* ((result (call-agent-tool "eval_lisp"
+  (let ((result (call-agent-tool "eval_lisp"
                    (mcp-lisp:make-ht "code" "(+ 1 2) (+ 3 4)"))))
     (is (search "7" result)
         "Should contain 7 (result of last form), not 3 (result of first form)")))

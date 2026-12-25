@@ -6,9 +6,6 @@
 (defpackage #:mcp-lisp/src/spec/transitions
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/spec
-                #:*entities*
-                #:*rules*
-                #:describe-entity
                 #:list-entities
                 #:entity-fields
                 #:list-rules

@@ -10,11 +10,8 @@
                 #:encode-json
                 #:decode-json)
   (:import-from #:mcp-lisp/src/a2a/agent-card
-                #:*agent-card*
-                #:agent-card-to-json)
+                #:*agent-card*)
   (:import-from #:mcp-lisp/src/a2a/skills
-                #:*skill-registry*
-                #:get-skill
                 #:invoke-skill)
   (:import-from #:mcp-lisp/src/a2a/tasks
                 #:create-task
@@ -24,10 +21,6 @@
                 #:add-task-artifact
                 #:cancel-task
                 #:task-to-ht)
-  (:import-from #:mcp-lisp/src/a2a/messages
-                #:make-message
-                #:make-text-part
-                #:message-to-ht)
   (:export #:*a2a-server*
            #:start-a2a-server
            #:stop-a2a-server

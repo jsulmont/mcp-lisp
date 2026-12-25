@@ -1,12 +1,7 @@
 (defpackage #:mcp-lisp/src/spec/pbt-util
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/registry
-                #:*entities*
                 #:*compiled-fn-cache*)
-  (:import-from #:mcp-lisp/src/spec/introspection
-                #:describe-entity
-                #:entity-fields
-                #:entity-relations)
   (:export #:get-compiled-fn
            #:generate-value
            #:+alphanumeric+

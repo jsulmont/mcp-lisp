@@ -22,7 +22,7 @@
            (with-open-file (in path :direction :input
                                     :element-type '(unsigned-byte 8))
              (funcall fn in)))
-      (ignore-errors (delete-file path)))))
+      (handler-case (delete-file path) (file-error () nil)))))
 
 (test read-body-string-with-content-length
   "read-body-string reads exactly content-length bytes from a stream"
@@ -171,7 +171,7 @@
 
 (test multi-session-handler-isolation
   "Handler closures use *current-session*, isolating concurrent sessions"
-  (let* ((server (mcp-lisp/src/server/server:make-server :name "test" :version "1.0"))
+  (let ((server (mcp-lisp/src/server/server:make-server :name "test" :version "1.0"))
          (handlers (make-hash-table :test #'equal)))
     (mcp-lisp/src/server/server::setup-handlers server handlers)
     (let ((init-handler (gethash "initialize" handlers))
@@ -335,7 +335,7 @@
               :port 19999)))
       (setf (symbol-function 'woo:run) original-fn)
       ;; Ensure cleanup even if test fails
-      (ignore-errors (mcp-lisp/src/transport/mcp-woo:stop-sse-server)))))
+      (handler-case (mcp-lisp/src/transport/mcp-woo:stop-sse-server) (error () nil)))))
 
 ;;; --- Worker pool lifecycle integration ---
 
@@ -362,10 +362,11 @@
                               (declare (ignore args))
                               (funcall orig-connect host port)))
                       ;; Start server
-                      (ignore-errors
-                        (mcp-lisp/src/transport/mcp-woo:start-sse-server
-                         (make-hash-table :test #'equal)
-                         :port 19876 :max-tool-calls 7))
+                      (handler-case
+                          (mcp-lisp/src/transport/mcp-woo:start-sse-server
+                           (make-hash-table :test #'equal)
+                           :port 19876 :max-tool-calls 7)
+                        (error () nil))
                       ;; Cap configured, no in-flight tool threads
                       (is (= 7 mcp-lisp/src/transport/mcp-woo::*max-tool-threads*))
                       (is (= 0 mcp-lisp/src/transport/mcp-woo::*tool-thread-count*))
@@ -378,11 +379,11 @@
                                   mcp-lisp/src/transport/mcp-woo::*tool-threads*))))
                  (setf (symbol-function 'usocket:socket-connect) orig-connect)))))
       (setf (symbol-function 'woo:run) original-fn)
-      (ignore-errors (mcp-lisp/src/transport/mcp-woo:stop-sse-server)))))
+      (handler-case (mcp-lisp/src/transport/mcp-woo:stop-sse-server) (error () nil)))))
 
 (test multi-session-subscription-isolation
   "Resource subscriptions are per-session, not global"
-  (let* ((server (mcp-lisp/src/server/server:make-server :name "test" :version "1.0"))
+  (let ((server (mcp-lisp/src/server/server:make-server :name "test" :version "1.0"))
          (handlers (make-hash-table :test #'equal)))
     (mcp-lisp/src/server/server::setup-handlers server handlers)
     (let ((subscribe-handler (gethash "resources/subscribe" handlers))

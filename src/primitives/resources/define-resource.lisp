@@ -31,7 +31,7 @@ Example:
   (define-resource \"config://app/settings\"
     (:name \"App Settings\" :mime-type \"application/json\")
     (encode-json *app-settings*))"
-  (let* ((description (if (stringp (car body)) (car body) ""))
+  (let ((description (if (stringp (car body)) (car body) ""))
          (actual-body (if (stringp (car body)) (cdr body) body))
          (handler-name (gensym "RESOURCE-HANDLER-"))
          (resource-name (or name uri)))
@@ -68,7 +68,7 @@ Example:
     (:name \"Local Files\" :mime-type \"text/plain\")
     (let ((path (cdr (assoc \"path\" params :test #'string=))))
       (uiop:read-file-string (concatenate 'string \"/\" path))))"
-  (let* ((description (if (stringp (car body)) (car body) ""))
+  (let ((description (if (stringp (car body)) (car body) ""))
          (actual-body (if (stringp (car body)) (cdr body) body))
          (handler-name (gensym "TEMPLATE-HANDLER-"))
          (resource-name (or name uri-template)))

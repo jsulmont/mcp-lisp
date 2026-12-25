@@ -4,15 +4,11 @@
 
 (defpackage #:mcp-lisp/src/primitives/tools/define-tool
   (:use #:cl)
-  (:import-from #:mcp-lisp/src/json
-                #:make-ht)
   (:import-from #:mcp-lisp/src/content
-                #:text-content
                 #:content-vector)
   (:import-from #:mcp-lisp/src/primitives/tools/registry
                 #:register-tool)
   (:import-from #:mcp-lisp/src/primitives/tools/schema
-                #:type-to-json-type
                 #:make-property-schema
                 #:make-input-schema)
   (:import-from #:mcp-lisp/src/conditions

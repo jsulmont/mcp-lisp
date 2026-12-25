@@ -5,9 +5,7 @@
 (defpackage #:mcp-lisp/src/a2a/tasks
   (:use #:cl)
   (:import-from #:mcp-lisp/src/json
-                #:make-ht
-                #:encode-json)
-  (:import-from #:bordeaux-threads)
+                #:make-ht)
   (:export #:*task-registry*
            #:*task-lock*
            #:task

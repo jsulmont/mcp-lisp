@@ -11,13 +11,11 @@
 
 (defpackage #:mcp-lisp/src/transport/mcp-stdio
   (:use #:cl #:log4cl)
-  (:import-from #:bordeaux-threads)
   (:import-from #:sb-concurrency
                 #:make-mailbox
                 #:send-message
                 #:receive-message)
   (:import-from #:mcp-lisp/src/json
-                #:encode-json
                 #:make-ht
                 #:read-json-line
                 #:write-json-line)
@@ -223,7 +221,7 @@ client responses while a worker thread runs handlers."
         ;; Shutdown: unblock any in-flight server->client call, stop the worker.
         (channel-resolve-all chan "stdin closed before client responded")
         (send-message mbox :eof)
-        (ignore-errors (bt:join-thread worker))))))
+        (handler-case (bt:join-thread worker) (sb-thread:thread-error () nil))))))
 
 (defun run-mcp-server (setup-fn &key (input *standard-input*) (output *standard-output*))
   "Run an MCP server. SETUP-FN receives a handlers hash-table to populate.

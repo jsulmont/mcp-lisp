@@ -107,7 +107,7 @@
 (defscenario-negative-generator bin-packing
     (overrides)
   (declare (ignore overrides))
-  (let* ((bin (generate-instance "bin")) (violation (random 4)))
+  (let ((bin (generate-instance "bin")) (violation (random 4)))
     (cond
      ((= violation 0)
       (let* ((cap (getf bin :weight-capacity))
@@ -135,7 +135,7 @@
         (setf (getf bin :items) items)
         (list :bins (list bin) :items nil)))
      (t
-      (let* ((items
+      (let ((items
               (list (generate-instance "item" (list :category :hazardous :weight 0.1 :volume 0.1))
                     (generate-instance "item" (list :category :fragile :weight 0.1 :volume 0.1)))))
         (setf (getf bin :items) items)

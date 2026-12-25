@@ -11,14 +11,11 @@
                 #:decode-json)
   (:import-from #:mcp-lisp/src/spec/dsl
                 #:defentity
-                #:defmixin
-                #:defcompound
                 #:defrule
                 #:definvariant
                 #:defvariant
                 #:defconfig
                 #:defscenario
-                #:defhelper
                 #:defvalueset
                 #:defreq)
   (:import-from #:mcp-lisp/src/spec/registry
@@ -29,7 +26,6 @@
                 #:*generator-sources*
                 #:*variants*
                 #:*config*
-                #:*current-config*
                 #:*scenarios*
                 #:*scenario-generators*
                 #:*scenario-generator-sources*
@@ -42,14 +38,7 @@
                 #:*requirements*)
   (:import-from #:mcp-lisp/src/spec/introspection
                 #:entity-accessor-p
-                #:decompose-accessor
-                #:describe-entity
-                #:describe-scenario
-                #:entity-fields
-                #:entity-relations
-                #:entity-variants
-                #:describe-variant
-                #:list-scenarios)
+                #:decompose-accessor)
   (:export #:form-to-string
            #:form-to-ast
            #:ast-to-form
@@ -791,6 +780,7 @@ No code execution needed on load — use DATA-TO-SPECS to reconstruct."
           :scenario-negative-generators scenario-negative-generators
           :helpers helpers)))
 
+#+mallet (declaim (mallet:suppress-next :no-eval))
 (defun data-to-specs (data)
   "Reconstruct spec registries from a plist produced by SPECS-TO-DATA.
 Uses EVAL only for generator/helper source forms (which are defmacro calls)."
@@ -886,6 +876,7 @@ Uses EVAL only for generator/helper source forms (which are defmacro calls)."
         (intern (string-upcase (gethash "name" ht)))
         (ast-to-form (gethash "expression" ht))))
 
+#+mallet (declaim (mallet:suppress-next :no-eval))
 (defun json-to-specs (json-string)
   "Import specs from a JSON string, populating the registries.
 Merges with existing specs — call CLEAR-SPECS first for a clean import."

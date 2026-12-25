@@ -78,7 +78,7 @@
 
 (test http-transport-request-handler-invoked
   "dispatch-sse-response invokes request handler for server requests"
-  (let* ((captured-method nil)
+  (let ((captured-method nil)
          (captured-params nil)
          (transport (mcp-lisp/src/transport/mcp-http-client:make-http-transport
                      "http://localhost:9999/mcp")))

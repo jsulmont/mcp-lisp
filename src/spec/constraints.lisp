@@ -1,13 +1,7 @@
 (defpackage #:mcp-lisp/src/spec/constraints
   (:use #:cl)
-  (:import-from #:mcp-lisp/src/spec/registry
-                #:*invariants*)
   (:import-from #:mcp-lisp/src/spec/introspection
                 #:describe-entity
-                #:list-invariants
-                #:describe-invariant
-                #:entity-fields
-                #:entity-relations
                 #:config)
   (:import-from #:mcp-lisp/src/spec/checking
                 #:invariants-for)
@@ -17,7 +11,6 @@
                 #:eval-field-expr
                 #:config-ref-p
                 #:field-constraints
-                #:member-type-p
                 #:field-keyword)
   (:export #:extract-comparison
            #:extract-condition
@@ -273,6 +266,7 @@ Returns a hash table mapping field keywords to lists of constraint plists."
   "Given a field's invariant constraints, field-level :min/:max, and current instance,
 compute effective generation bounds. Returns (:min N :max N :eq N).
 ENTITY-VAR is needed for evaluating expression constraints."
+  (declare (ignore field-keyword))
   (let ((lo (getf field-constraints :min))
         (hi (getf field-constraints :max))
         (fixed nil))
@@ -290,14 +284,14 @@ ENTITY-VAR is needed for evaluating expression constraints."
             (setf fixed (getf c :eq)))
           ;; Field-reference bounds
           (when (getf c :min-field)
-            (let* ((ref (getf instance (getf c :min-field)))
+            (let ((ref (getf instance (getf c :min-field)))
                    (factor (or (getf c :factor) 1))
                    (exclusive (getf c :exclusive)))
               (when ref
                 (let ((bound (+ (* ref factor) (if exclusive 0.001 0))))
                   (setf lo (if lo (max lo bound) bound))))))
           (when (getf c :max-field)
-            (let* ((ref (getf instance (getf c :max-field)))
+            (let ((ref (getf instance (getf c :max-field)))
                    (factor (or (getf c :factor) 1))
                    (exclusive (getf c :exclusive)))
               (when ref
@@ -305,7 +299,7 @@ ENTITY-VAR is needed for evaluating expression constraints."
                   (setf hi (if hi (min hi bound) bound))))))
           ;; Equality with field
           (when (getf c :eq-field)
-            (let* ((ref (getf instance (getf c :eq-field)))
+            (let ((ref (getf instance (getf c :eq-field)))
                    (factor (or (getf c :factor) 1)))
               (when ref (setf fixed (* ref factor)))))
           ;; Expression constraints (generic arithmetic over fields)
@@ -344,6 +338,7 @@ ENTITY-VAR is needed for evaluating expression constraints."
 
 (defun field-deps (field-keyword inv-constraints)
   "Return a list of field keywords that FIELD-KEYWORD depends on via constraints."
+  (declare (ignore field-keyword))
   (let ((deps nil))
     (dolist (c inv-constraints)
       (when (getf c :min-field) (pushnew (getf c :min-field) deps))
@@ -361,7 +356,7 @@ ENTITY-VAR is needed for evaluating expression constraints."
 (defun toposort-fields (non-member-fields constraint-map)
   "Topologically sort NON-MEMBER-FIELDS so dependencies come first.
 CONSTRAINT-MAP maps field keywords to lists of constraint plists."
-  (let* ((keys (mapcar (lambda (f) (field-keyword (first f))) non-member-fields))
+  (let ((keys (mapcar (lambda (f) (field-keyword (first f))) non-member-fields))
          (key->field (make-hash-table :test #'eq))
          (visited (make-hash-table :test #'eq))
          (sorted nil))

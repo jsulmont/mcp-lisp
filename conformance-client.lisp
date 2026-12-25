@@ -9,11 +9,10 @@
   (:use #:cl)
   (:import-from #:mcp-lisp/src/client/client
                 #:make-http-client #:client-connect #:client-initialize
-                #:client-shutdown #:client-call #:client-notify
-                #:client-server-capabilities #:client-notification-handler)
+                #:client-shutdown #:client-call)
   (:import-from #:mcp-lisp/src/client/operations
-                #:list-tools #:call-tool #:list-resources #:list-prompts)
-  (:import-from #:mcp-lisp/src/json #:make-ht #:encode-json))
+                #:list-tools)
+  (:import-from #:mcp-lisp/src/json #:make-ht))
 
 (in-package #:conformance-client)
 
