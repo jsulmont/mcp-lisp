@@ -8,7 +8,6 @@ loop, and Agent-to-Agent (A2A) support.
 
 - `make test` runs the suite — `(mcp-lisp/tests:run-tests)`, fiveam. Prefer it
   over ad-hoc loading after a change.
-- `make load` for an interactive image; `make clean` to clear fasls.
 - ASDF is **package-inferred** (`mcp-lisp.asd`): every file has its own
   `defpackage`; `main.lisp` re-exports the public API. Add new public symbols to
   the relevant facade/re-export, not by making callers depend on sub-packages.
@@ -38,14 +37,7 @@ loop, and Agent-to-Agent (A2A) support.
 - Full workflow: `examples/CLAUDE.md`. DSL syntax: call `(spec-reference)` via
   the `eval_lisp` MCP tool (the project-scoped `lisp-tools` server).
 
-## Layout
-
-- `src/spec/` — spec DSL + PBT engine (module order matters; see
-  `.claude/rules/spec-dsl.md`)
-- `src/server/`, `src/client/`, `src/transport/` — MCP protocol + transports
-- `src/primitives/` — tools/prompts/resources (`define-*` macros + registries)
-- `src/agent/`, `src/a2a/` — agent loop + agent-to-agent protocol
-- `examples/` — runnable example servers/clients
+## Area rules
 
 Area-specific conventions live in `.claude/rules/` and load automatically when
 you touch the matching files.
