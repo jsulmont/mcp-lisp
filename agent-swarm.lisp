@@ -27,9 +27,9 @@
 (defpackage #:agent-swarm
   (:use #:cl)
   (:import-from #:mcp-lisp
-                #:*provider* #:*api-key* #:*model* #:*max-tokens* #:*verbose*
+                #:*provider* #:*api-key* #:*model* #:*max-tokens*
                 #:run-agent #:*global-tool-registry*
-                #:define-tool #:make-ht))
+                #:define-tool))
 
 (in-package #:agent-swarm)
 
@@ -302,7 +302,7 @@ full MCP contract end-to-end. Returns the agent's final answer."
             while line
             when (plusp (length (string-trim '(#\Space #\Tab) line)))
               do (rl:write-history *history-file*)
-                 (let* ((log-path (format nil "swarm-~a.log" (sanitize-filename line)))
+                 (let ((log-path (format nil "swarm-~a.log" (sanitize-filename line)))
                         (result nil))
                    (handler-case
                        (progn

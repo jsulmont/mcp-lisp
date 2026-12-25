@@ -1,18 +1,13 @@
 (defpackage #:mcp-lisp/src/spec/checking
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/registry
-                #:*invariants*
-                #:*variants*
-                #:*config*
-                #:*current-config*
-                #:*scenarios*)
+                #:*current-config*)
   (:import-from #:mcp-lisp/src/spec/introspection
                 #:describe-entity
                 #:describe-invariant
                 #:list-invariants
                 #:describe-variant
                 #:entity-variants
-                #:list-variants
                 #:describe-scenario)
   (:import-from #:mcp-lisp/src/spec/pbt-util
                 #:get-compiled-fn)

@@ -4,7 +4,6 @@
 
 (defpackage #:mcp-lisp/src/transport/mcp-http-client
   (:use #:cl)
-  (:import-from #:bordeaux-threads)
   (:import-from #:mcp-lisp/src/json
                 #:encode-json
                 #:decode-json
@@ -20,7 +19,6 @@
                 #:transport-running-p
                 #:transport-notification-handler)
   (:import-from #:serapeum #:string-prefix-p)
-  (:import-from #:dexador)
   (:export #:http-transport
            #:make-http-transport
            #:http-transport-request-handler
@@ -308,7 +306,8 @@ server-initiated requests as they arrive. Returns the JSON-RPC response object
                           :code (gethash "code" err)
                           :message (gethash "message" err))))
                (or (gethash "result" response) response)))
-        (ignore-errors (close stream))))))
+        (handler-case (close stream)
+          (stream-error () nil))))))
 
 (defmethod transport-notify ((transport http-transport) method &optional params)
   "Send a JSON-RPC notification over HTTP."

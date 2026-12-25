@@ -5,18 +5,9 @@
 (defpackage #:mcp-lisp/src/spec/codegen
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/spec
-                #:*entities*
-                #:*rules*
-                #:*invariants*
-                #:*variants*
                 #:*config*
-                #:*scenarios*
                 #:describe-entity
                 #:list-entities
-                #:describe-rule
-                #:list-rules
-                #:describe-invariant
-                #:list-invariants
                 #:describe-variant
                 #:list-variants
                 #:entity-fields
@@ -30,12 +21,10 @@
                 #:extract-transitions)
   (:import-from #:mcp-lisp/src/spec/pbt
                 #:invariants-for
-                #:getf-field-p
                 #:generate-instance
                 #:generate-scenario
                 #:ensure-entity-accessors
-                #:ensure-variant-accessors
-                #:check-invariants)
+                #:ensure-variant-accessors)
   (:export #:specs-to-sql
            #:specs-to-sql-seed))
 
@@ -497,7 +486,7 @@ Returns the SQL string or NIL if the form can't be translated."
 
 (defun toposort-entities ()
   "Return entity names in dependency order (parents before children)."
-  (let* ((names (list-entities))
+  (let ((names (list-entities))
          (sorted nil)
          (visited (make-hash-table :test #'equal))
          (visiting (make-hash-table :test #'equal)))
@@ -628,7 +617,7 @@ Returns a list of (fk-col-sql parent-table-sql parent-col-sql) triples."
                                result :test #'equal))))))))))
     ;; Strategy 2: scan own fields for *-id/*-lfdi patterns matching known entities
     (dolist (field (entity-fields entity-name))
-      (let* ((fname (string-downcase (string (first field))))
+      (let ((fname (string-downcase (string (first field))))
              (seen-cols (mapcar #'first result)))
         (dolist (other-name all-entities)
           (let ((other-down (string-downcase (string other-name))))
@@ -1149,7 +1138,7 @@ Unique/ID string fields are stamped with collision-free identifiers."
                 (ufields (unique-string-fields ename)))
             (dolist (inst instances)
               (dolist (kw ufields)
-                (let* ((old-val (getf inst kw))
+                (let ((old-val (getf inst kw))
                        (new-val (generate-seed-id ename)))
                   (when old-val
                     (setf (gethash old-val id-map) new-val))
@@ -1165,7 +1154,7 @@ Unique/ID string fields are stamped with collision-free identifiers."
     ;; Phase 4: deduplicate by unique string fields (multiple scenario trials
     ;; can produce identical IDs from deterministic generators)
     (dolist (ename entities)
-      (let* ((instances (gethash ename entity-instances))
+      (let ((instances (gethash ename entity-instances))
              (ufields (unique-string-fields ename)))
         (when (and instances ufields)
           (let ((seen (make-hash-table :test #'equal))

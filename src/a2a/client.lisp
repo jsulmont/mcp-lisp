@@ -4,7 +4,6 @@
 
 (defpackage #:mcp-lisp/src/a2a/client
   (:use #:cl)
-  (:import-from #:dexador)
   (:import-from #:mcp-lisp/src/json
                 #:make-ht
                 #:encode-json
@@ -49,7 +48,7 @@ Returns the decoded agent card hash-table."
   "Send a message to the remote agent, optionally invoking a specific skill.
 MESSAGE can be a hash-table or a message object (will be converted).
 Returns the task hash-table from the server."
-  (let* ((url (format nil "~a/a2a/message" (client-agent-url client)))
+  (let ((url (format nil "~a/a2a/message" (client-agent-url client)))
          (payload (make-ht "message" (if (hash-table-p message)
                                          message
                                          (message-to-ht message)))))

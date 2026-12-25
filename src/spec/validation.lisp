@@ -15,9 +15,7 @@
                 #:*config*
                 #:*scenarios*
                 #:*scenario-generators*
-                #:*scenario-generator-sources*
-                #:*compiled-fn-cache*
-                #:*requirements*)
+                #:*scenario-generator-sources*)
   (:import-from #:mcp-lisp/src/spec/introspection
                 #:entity-accessor-p
                 #:config-accessor-p
@@ -761,6 +759,7 @@ Returns a list of suggestion strings (defscenario + definvariant skeletons)."
   (let ((suggestions nil))
     (maphash
      (lambda (ekey eplist)
+       (declare (ignore ekey))
        (dolist (rel (getf eplist :relations))
          (let ((rel-type (first rel))
                (rel-name (second rel))

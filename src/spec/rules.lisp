@@ -1,23 +1,17 @@
 (defpackage #:mcp-lisp/src/spec/rules
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/registry
-                #:*entities*
-                #:*rules*
-                #:*invariants*
                 #:*config*)
   (:import-from #:mcp-lisp/src/spec/introspection
                 #:describe-entity
                 #:describe-rule
                 #:list-rules
-                #:entity-fields
                 #:entity-variants
-                #:describe-scenario
-                #:list-scenarios)
+                #:describe-scenario)
   (:import-from #:mcp-lisp/src/spec/transitions
                 #:detect-state-fields
                 #:field-default)
   (:import-from #:mcp-lisp/src/spec/pbt-util
-                #:get-compiled-fn
                 #:field-keyword
                 #:getf-field-p)
   (:import-from #:mcp-lisp/src/spec/checking
@@ -137,7 +131,7 @@ Returns (values new-instance applied-p rejection-reason).
          (rule (describe-rule rname)))
     (unless rule
       (return-from apply-rule (values instance nil :unknown-rule)))
-    (let* ((when-clause (getf rule :when))
+    (let ((when-clause (getf rule :when))
            (requires (getf rule :requires))
            (sets-clause (getf rule :sets))
            (ensures (getf rule :ensures))
@@ -196,7 +190,7 @@ Returns (values new-instance applied-p rejection-reason).
               (return-from apply-rule
                 (values instance nil (list :guard-failed req))))))
         ;; 4. Apply state transition and field assignments from :ensures
-        (let* ((target (extract-state-target ensures entity-sym state-fields))
+        (let ((target (extract-state-target ensures entity-sym state-fields))
                (field-assignments (extract-field-assignments ensures entity-sym state-fields))
                (new (copy-list instance)))
           (when target

@@ -7,7 +7,6 @@
   (:import-from #:mcp-lisp/src/json
                 #:make-ht)
   (:import-from #:mcp-lisp/src/client/client
-                #:mcp-client
                 #:client-call
                 #:client-initialized-p)
   (:import-from #:mcp-lisp/src/conditions
@@ -42,7 +41,7 @@ NAME is the tool name string.
 ARGS are keyword arguments passed to the tool.
 Returns the content from the tool response."
   (ensure-initialized client)
-  (let* ((arguments (make-hash-table :test #'equal)))
+  (let ((arguments (make-hash-table :test #'equal)))
     ;; Convert keyword args to hash-table
     (loop for (key value) on args by #'cddr
           do (setf (gethash (string-downcase (symbol-name key)) arguments) value))
@@ -84,7 +83,7 @@ NAME is the prompt name string.
 ARGS are keyword arguments for the prompt.
 Returns the prompt messages."
   (ensure-initialized client)
-  (let* ((arguments (make-hash-table :test #'equal)))
+  (let ((arguments (make-hash-table :test #'equal)))
     (loop for (key value) on args by #'cddr
           do (setf (gethash (string-downcase (symbol-name key)) arguments) value))
     (let* ((params (make-ht "name" name "arguments" arguments))

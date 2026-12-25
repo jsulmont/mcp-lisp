@@ -48,7 +48,7 @@
     (when (null rules)
       (incf (aref paths 0))
       (return-from walk-step nil))
-    (let* ((now (if use-clock (+ now clock-step) now))
+    (let ((now (if use-clock (+ now clock-step) now))
            (rname (a-member-of rules)))
       (multiple-value-bind (new-instance ok _reason)
           (apply-rule entity-name instance rname

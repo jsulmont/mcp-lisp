@@ -19,7 +19,6 @@
                 #:tool-entry-annotations)
   (:import-from #:mcp-lisp/src/agent/util
                 #:read-key-file)
-  (:import-from #:dexador)
   (:export #:*provider*
            #:*api-key*
            #:*model*
@@ -143,12 +142,14 @@ Not thread-safe — concurrent run-agent calls will clobber each other.")
                                (hdr "x-ratelimit-remaining-requests"))))
         (when tok-remaining
           (setf (getf *last-api-usage* :rate-limit-tokens-remaining)
-                (ignore-errors (parse-integer tok-remaining))))
+                (handler-case (parse-integer tok-remaining)
+                  (parse-error () nil))))
         (when tok-reset
           (setf (getf *last-api-usage* :rate-limit-tokens-reset) tok-reset))
         (when req-remaining
           (setf (getf *last-api-usage* :rate-limit-requests-remaining)
-                (ignore-errors (parse-integer req-remaining)))))))
+                (handler-case (parse-integer req-remaining)
+                  (parse-error () nil)))))))
   ;; Verbose output
   (when (and *verbose* *last-api-usage*)
     (let ((cache-read (getf *last-api-usage* :cache-read-tokens))
@@ -257,9 +258,11 @@ Handles both status-code returns and dexador condition signals."
                (multiple-value-bind (body status headers)
                    (funcall fn)
                  (if (and (member status '(429 529)) (< attempt max-retries))
-                     (let ((retry-after (ignore-errors
-                                          (parse-integer
-                                           (or (gethash "retry-after" headers) "")))))
+                     (let ((retry-after
+                             (handler-case
+                                 (parse-integer
+                                  (or (gethash "retry-after" headers) ""))
+                               (parse-error () nil))))
                        (when *verbose*
                          (format t "[Rate limited (~a), waiting ~as~@[ (retry-after: ~as)~]]~%"
                                  status (or retry-after delay) retry-after))
@@ -268,10 +271,12 @@ Handles both status-code returns and dexador condition signals."
              (dexador.error:http-request-failed (e)
                (let ((status (dexador.error:response-status e)))
                  (if (and (member status '(429 529)) (< attempt max-retries))
-                     (let ((retry-after (ignore-errors
-                                          (parse-integer
-                                           (or (gethash "retry-after"
-                                                        (dexador.error:response-headers e)) "")))))
+                     (let ((retry-after
+                             (handler-case
+                                 (parse-integer
+                                  (or (gethash "retry-after"
+                                               (dexador.error:response-headers e)) ""))
+                               (parse-error () nil))))
                        (when *verbose*
                          (format t "[Rate limited (~a), waiting ~as~@[ (retry-after: ~as)~]]~%"
                                  status (or retry-after delay) retry-after))
@@ -494,7 +499,7 @@ Uses finish_reason as the canonical loop control signal:
 Uses stop_reason as the canonical loop control signal:
   - \"tool_use\": execute requested tools and continue
   - \"end_turn\": return final response to user"
-  (let* ((content (gethash "content" response))
+  (let ((content (gethash "content" response))
          (stop-reason (gethash "stop_reason" response))
          (tool-uses nil)
          (text-parts nil))
@@ -565,7 +570,7 @@ Uses stop_reason as the canonical loop control signal:
     (let ((assistant-msg (make-ht "role" "assistant" "content" content))
           (tool-results nil))
       (dolist (tool-use (nreverse tool-uses))
-        (let* ((tool-id (gethash "id" tool-use))
+        (let ((tool-id (gethash "id" tool-use))
                (tool-name (gethash "name" tool-use))
                (tool-input (gethash "input" tool-use)))
           (when *verbose*

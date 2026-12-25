@@ -2,40 +2,30 @@
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/registry
                 #:register-dsl-doc
-                #:*entities*
                 #:*generators*
                 #:*generator-sources*
-                #:*variants*
                 #:*config*
                 #:*current-config*
-                #:*scenarios*
                 #:*scenario-generators*
                 #:*scenario-generator-sources*
                 #:*scenario-negative-generators*
-                #:*scenario-negative-generator-sources*
-                #:*compiled-fn-cache*)
+                #:*scenario-negative-generator-sources*)
   (:import-from #:mcp-lisp/src/spec/introspection
                 #:describe-entity
-                #:list-entities
-                #:entity-fields
                 #:entity-relations
                 #:entity-variants
                 #:describe-variant
-                #:describe-scenario
-                #:config)
+                #:describe-scenario)
   (:import-from #:mcp-lisp/src/spec/transitions
-                #:detect-state-fields
-                #:field-default)
+                #:detect-state-fields)
   (:import-from #:mcp-lisp/src/spec/pbt-util
                 #:generate-value
                 #:field-keyword
-                #:*override-sentinel*
                 #:override-val
                 #:override-present-p
                 #:field-constraints
                 #:member-type-p
                 #:find-symbol-named
-                #:getf-field-p
                 #:get-compiled-fn)
   (:import-from #:mcp-lisp/src/spec/checking
                 #:check-invariants
@@ -302,7 +292,7 @@ variant-specific fields."
   (let ((custom (gethash (string-downcase (string entity-name)) *generators*)))
     (if custom
         (funcall custom overrides)
-        (let* ((variants (entity-variants entity-name))
+        (let ((variants (entity-variants entity-name))
                (best nil)
                (best-n most-positive-fixnum))
           (dotimes (attempt 10)
@@ -525,7 +515,7 @@ OVERRIDES is a plist mapping binding keywords to pre-built instances."
                           (push (generate-instance entity-name full-ov) all-instances))))
                     (setf (getf result binding) (nreverse all-instances)))
                   ;; Generate N instances (no parent)
-                  (let* ((fk-ov (append ref-ov
+                  (let ((fk-ov (append ref-ov
                                         (scenario-fk-overrides entity-name result entity-specs)))
                          (singular (getf espec :singular))
                          (n (if (= emin emax) emin

@@ -15,7 +15,9 @@
   (require :asdf)
   (let* ((examples-dir (make-pathname :directory (pathname-directory this-file)))
          (project-dir (truename (merge-pathnames "../" examples-dir))))
-    (eval `(pushnew ,project-dir ,(find-symbol "*CENTRAL-REGISTRY*" "ASDF") :test #'equal))
+    (let ((registry (find-symbol "*CENTRAL-REGISTRY*" "ASDF")))
+      (setf (symbol-value registry)
+            (adjoin project-dir (symbol-value registry) :test #'equal)))
     (funcall (find-symbol "LOAD-SYSTEM" "ASDF") :mcp-lisp :verbose nil :print nil)))
 
 ;;; Define the server package

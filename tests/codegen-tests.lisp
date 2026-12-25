@@ -410,7 +410,7 @@
     (mcp-lisp:defentity sector ()
       (id string :required t :unique t)
       (name string :required t))
-    (let* ((sql (mcp-lisp:specs-to-sql-seed :rows-per-entity 20))
+    (let ((sql (mcp-lisp:specs-to-sql-seed :rows-per-entity 20))
            (ids nil)
            (pos 0))
       ;; Extract all IDs (first column in each row)

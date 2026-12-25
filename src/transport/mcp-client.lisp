@@ -4,9 +4,7 @@
 
 (defpackage #:mcp-lisp/src/transport/mcp-client
   (:use #:cl)
-  (:import-from #:bordeaux-threads)
   (:import-from #:mcp-lisp/src/json
-                #:encode-json
                 #:make-ht
                 #:read-json-line
                 #:write-json-line)
@@ -197,9 +195,11 @@ server-initiated requests to the request handler, notifications to the handler."
   (setf (transport-running-p transport) nil)
   ;; Close input to unblock the reader thread
   (when (transport-input transport)
-    (ignore-errors (close (transport-input transport))))
+    (handler-case (close (transport-input transport))
+      (stream-error () nil)))
   (when (transport-reader-thread transport)
-    (ignore-errors (bt:join-thread (transport-reader-thread transport)))
+    (handler-case (bt:join-thread (transport-reader-thread transport))
+      (sb-thread:thread-error () nil))
     (setf (transport-reader-thread transport) nil))
   ;; Terminate subprocess
   (when (transport-process transport)

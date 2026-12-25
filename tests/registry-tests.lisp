@@ -32,7 +32,7 @@
 
 (test tool-registry-get-handler
   "get-tool-handler returns the handler function"
-  (let* ((registry (make-hash-table :test #'equal))
+  (let ((registry (make-hash-table :test #'equal))
          (handler (lambda (s sess args) (declare (ignore s sess args)) "handler-result")))
     (mcp-lisp/src/primitives/tools/registry:register-tool
      "handler-tool" "Test handler tool"
@@ -109,7 +109,7 @@
 
 (test prompt-registry-handler
   "get-prompt-handler returns handler function"
-  (let* ((registry (make-hash-table :test #'equal))
+  (let ((registry (make-hash-table :test #'equal))
          (handler (lambda (s sess args) (declare (ignore s sess args)) (list "message"))))
     (mcp-lisp/src/primitives/prompts/registry:register-prompt
      "handler-prompt" "Test prompt handler"

@@ -206,7 +206,7 @@
 
 (defgenerator acl-entry
     (overrides)
-  (let* ((inst (default-generate-instance "acl-entry" overrides)))
+  (let ((inst (default-generate-instance "acl-entry" overrides)))
     (setf (getf inst :target-lfdi) (or (getf overrides :target-lfdi) (make-lfdi)))
     inst))
 
@@ -249,7 +249,7 @@
          (base-time (max 1000000000 (getf device :created-time)))
          (mups
           (loop repeat (+ 1 (random 3))
-                collect (let* ((ct (+ base-time (random 1000)))
+                collect (let ((ct (+ base-time (random 1000)))
                                (mup (generate-instance "mirror-usage-point")))
                           (setf (getf mup :created-time) ct)
                           (setf (getf mup :changed-time) (+ ct (random 500)))
@@ -258,7 +258,7 @@
           (loop for mup in mups
                 for mup-ct = (getf mup :created-time)
                 append (loop repeat (+ 1 (random 4))
-                             collect (let* ((ts (+ mup-ct (random 10000)))
+                             collect (let ((ts (+ mup-ct (random 10000)))
                                             (r (generate-instance "mirror-meter-reading")))
                                        (setf (getf r :time-stamp) ts)
                                        (setf (getf r :created-time) (+ ts (random 100)))

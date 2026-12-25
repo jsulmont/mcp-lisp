@@ -4,7 +4,6 @@
 
 (defpackage #:mcp-lisp/src/transport/worker-pool
   (:use #:cl)
-  (:import-from #:bordeaux-threads)
   (:export #:worker-pool
            #:make-worker-pool
            #:submit-to-pool
@@ -80,7 +79,7 @@ still alive after the deadline are forcefully destroyed."
   ;; Force-kill any stragglers
   (dolist (thread (worker-pool-threads pool))
     (when (bt:thread-alive-p thread)
-      (ignore-errors (bt:destroy-thread thread))))
+      (handler-case (bt:destroy-thread thread) (sb-thread:thread-error () nil))))
   (setf (worker-pool-threads pool) nil)
   t)
 

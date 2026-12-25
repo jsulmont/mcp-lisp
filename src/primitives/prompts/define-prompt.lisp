@@ -54,7 +54,7 @@ Example:
                                        \"text\" (format nil \"Review: ~a\" code)))))
 
 The first string in BODY is the description."
-  (let* ((description (if (stringp (car body)) (car body) ""))
+  (let ((description (if (stringp (car body)) (car body) ""))
          (actual-body (if (stringp (car body)) (cdr body) body))
          (handler-name (intern (format nil "~a-PROMPT-HANDLER" name)))
          (prompt-name (string-downcase (symbol-name name)))

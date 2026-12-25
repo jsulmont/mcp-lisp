@@ -31,7 +31,9 @@
     (require :asdf)
     (let* ((this-dir (make-pathname :directory (pathname-directory this-file)))
            (project-dir (truename (merge-pathnames "../../" this-dir))))
-      (eval `(pushnew ,project-dir ,(find-symbol "*CENTRAL-REGISTRY*" "ASDF") :test #'equal))
+      (let ((registry (find-symbol "*CENTRAL-REGISTRY*" "ASDF")))
+        (setf (symbol-value registry)
+              (adjoin project-dir (symbol-value registry) :test #'equal)))
       (handler-bind ((warning #'muffle-warning)
                      #+sbcl (sb-ext:compiler-note #'muffle-warning))
         (funcall (find-symbol "LOAD-SYSTEM" "ASDF") :mcp-lisp :verbose nil :print nil)))))
@@ -122,7 +124,7 @@ NIL on a handled precondition failure. Safe to call from the REPL (no exit)."
                          (getf mcp-lisp:*session-tokens* :requests))
                  (format t "~%Full conversation transcript: /tmp/tool-search-agent.log~%")))
              t))
-      (ignore-errors (client-shutdown client)))))
+      (handler-case (client-shutdown client) (error () nil)))))
 
 ;; Auto-run only as a script. Under SLY/Slynk, loading the file just defines
 ;; everything — call (main) or (main "your prompt") by hand; no exit, no kill.

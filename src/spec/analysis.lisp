@@ -6,25 +6,13 @@
 (defpackage #:mcp-lisp/src/spec/analysis
   (:use #:cl)
   (:import-from #:mcp-lisp/src/spec/spec
-                #:*entities*
-                #:*rules*
-                #:*invariants*
                 #:*generators*
-                #:*variants*
-                #:*scenarios*
                 #:*scenario-generators*
                 #:*scenario-negative-generators*
                 #:describe-entity
                 #:list-entities
-                #:entity-fields
-                #:entity-relations
                 #:describe-rule
-                #:list-rules
-                #:describe-invariant
-                #:list-invariants
-                #:describe-scenario
-                #:list-scenarios
-                #:entity-variants)
+                #:list-rules)
   (:import-from #:mcp-lisp/src/spec/pbt
                 #:invariants-for
                 #:scenario-invariants-for
@@ -32,7 +20,6 @@
                 #:getf-field-p
                 #:ensure-entity-accessors)
   (:import-from #:mcp-lisp/src/spec/transitions
-                #:extract-transitions
                 #:detect-state-fields)
   (:export #:invariant-coverage
            #:invariant-coverage-summary
@@ -64,7 +51,7 @@
                    ;; (entity-field entity-var) accessor pattern
                    ((and (= (length f) 2) (symbolp (first f)) (symbolp (second f))
                          (string-equal (symbol-name (second f)) ename))
-                    (let* ((accessor (string-downcase (symbol-name (first f))))
+                    (let ((accessor (string-downcase (symbol-name (first f))))
                            (prefix (concatenate 'string ename "-")))
                       (when (and (> (length accessor) (length prefix))
                                  (string= prefix accessor :end2 (length prefix)))
@@ -170,7 +157,7 @@ on ENTITY-NAME. Returns a plist:
   :invariants — list of invariant names whose :check references the field
   :rules — list of (rule-name . :when/:requires/:ensures) pairs
   :relations — list of relation specs referencing the field"
-  (let* ((ename (string-downcase (string entity-name)))
+  (let ((ename (string-downcase (string entity-name)))
          (inv-refs nil)
          (rule-refs nil))
     ;; Check invariants
@@ -325,7 +312,7 @@ Returns a list of step results, each a plist:
   :applied — whether the rule was applied (all guards passed)
   :instance-after — instance after applying the rule (state updated)"
   (ensure-entity-accessors entity-name)
-  (let* ((state-fields (detect-state-fields entity-name))
+  (let ((state-fields (detect-state-fields entity-name))
          (entity-sym (intern (string-upcase (string entity-name))))
          (current (copy-list instance))
          (results nil))
